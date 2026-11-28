@@ -1,6 +1,6 @@
 // Rising Digital Agent v4 — point d'entrée.
 // Routes : /webhook (WhatsApp), /api/* (tableau de bord authentifié), / (SPA statique), /health.
-import { handleWhatsApp, processPendingWhatsApp } from "./social/whatsapp.js";
+import { handleWhatsApp } from "./social/whatsapp.js";
 import { handleApi } from "./web/router.js";
 import { ensure } from "./core/db.js";
 import { log } from "./core/log.js";
@@ -9,7 +9,6 @@ import { runDue, enqueue } from "./tasks/queue.js";
 import { dailyReport } from "./reports/reports.js";
 import { getMode } from "./core/config.js";
 import { nowISO } from "./core/util.js";
-import { publishDue } from "./social/publish.js";
 
 const SEC = { "x-content-type-options": "nosniff", "referrer-policy": "no-referrer", "x-frame-options": "DENY",
   "content-security-policy": "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'" };
@@ -18,7 +17,7 @@ export default {
   async fetch(req, env, ctx) {
     try {
       const u = new URL(req.url);
-      if (u.pathname === "/webhook") { await ensure(env); return await handleWhatsApp(req, env, ctx); }
+      if (u.pathname === "/webhook") return await handleWhatsApp(req, env, ctx);
       if (u.pathname === "/health") return new Response("ok", { headers: SEC });
       if (u.pathname.startsWith("/api/")) return await handleApi(req, env, ctx);
       if (req.method === "GET" || req.method === "HEAD") {
@@ -41,11 +40,6 @@ export default {
       try {
         const tid = await ensure(env);
         await log(env, "info", "cron_debut", `cron=${event.cron}`, tid);
-        if (event.cron === "*/15 * * * *") {
-          await processPendingWhatsApp(env, 20);
-          await publishDue(env, tid, 3);
-          return;
-        }
         if (event.cron === "30 7 * * *") {           // 07h30 Lomé : rapport quotidien (et hebdo le lundi)
           await dailyReport(env);
           return;
@@ -58,7 +52,7 @@ export default {
         await env.DB.prepare("DELETE FROM wa_seen WHERE ts<datetime('now','-7 days')").run();
         await env.DB.prepare("DELETE FROM rate_limit WHERE window_start<datetime('now','-1 day')").run();
         if (getMode(env) === "test") await log(env, "info", "mode_test", "aucune publication réelle en mode test", tid);
-      } catch (e) { await log(env, "error", "cron_erreur", e.message).catch(() => {}); }
+      } catch (e) { console.log("cron_erreur", e.message); }
     })());
   },
 };
