@@ -26,6 +26,6 @@ SITE_URL = "https://risingdigitalsolutions.pages.dev"
 GRAPH_VERSION = "v23.0"          # à vérifier sur developers.facebook.com/docs/graph-api/changelog avant mise à jour
 MODE = "auto"                    # conserve le mode actif en production; .dev.vars.example force test en local
 WA_COOLDOWN_H = "6"              # délai anti-spam entre 2 réponses automatiques au même contact (heures)
-AI_DAILY_LIMIT = "200"           # garde-fou global d'appels IA / jour (le quota gratuit Workers AI est limité)
+AI_DAILY_LIMIT = "5000"           # garde-fou global d'appels IA / jour (le quota gratuit Workers AI est limité)
 ALLOWED_ORIGIN = "https://lumeniax7.github.io"
 IMAGE_BASE = "https://rising-digital-agent.yesborntoshine.workers.dev"  # adresse publique des affiches (figée, immune aux visites d'aperçu)  # miroir GitHub Pages autorisé à appeler l'API (CORS)

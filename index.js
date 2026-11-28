@@ -21,7 +21,7 @@ export default {
     try {
       const u = new URL(req.url);
       if (u.pathname === "/webhook") return await handleWhatsApp(req, env, ctx);
-      if (u.pathname === "/health") return new Response("ok", { headers: SEC });
+      if (u.pathname === "/health") return new Response(JSON.stringify({ ok: true, version: "v4.3.8", build: "2026-11-28" }), { headers: { ...SEC, "content-type": "application/json" } });
       if (u.pathname.startsWith("/api/")) return await handleApi(req, env, ctx);
       if (req.method === "GET" || req.method === "HEAD") {
         await ensure(env);
